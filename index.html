@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Line Shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fb;color:#222;font-family:Arial,sans-serif}
+header{background:#fff;padding:16px;position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px #ddd;z-index:2}
+.logo{font-size:21px;font-weight:bold;color:#16a36a}
+button{border:0;border-radius:10px;padding:10px 14px;background:#16a36a;color:white;font-size:14px}
+.search{padding:16px}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px}
+.banner{margin:0 16px;padding:28px 20px;border-radius:18px;background:linear-gradient(120deg,#087e57,#42c98a);color:white}
+.banner h2{margin:0 0 8px}
+section{padding:16px}
+.categories{display:flex;gap:10px;overflow:auto}
+.cat{background:white;padding:12px 18px;border-radius:20px;white-space:nowrap}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{background:white;border-radius:14px;overflow:hidden;padding-bottom:12px}
+.photo{height:125px;background:#e8f5ee;display:grid;place-items:center;font-size:48px}
+.product h3,.product p{margin:9px 10px}
+.price{color:#129563;font-weight:bold}
+.product button{margin:0 10px;width:calc(100% - 20px)}
+footer{text-align:center;padding:25px;color:#888}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MY SHOP</div>
+  <button onclick="showCart()">🛒 ตะกร้า (<span id="count">0</span>)</button>
+</header>
+<div class="search">
+  <input id="search" placeholder="ค้นหาสินค้า..." oninput="render()">
+</div>
+<div class="banner">
+  <h2>ยินดีต้อนรับสู่ร้านของเรา</h2>
+  <p>เลือกซื้อสินค้าที่คุณชื่นชอบได้เลย</p>
+  <b>ช้อปง่าย สะดวก ทุกที่ทุกเวลา</b>
+</div>
+<section>
+  <h3>หมวดหมู่สินค้า</h3>
+  <div class="categories">
+    <div class="cat">ทั้งหมด</div>
+    <div class="cat">สินค้าใหม่</div>
+    <div class="cat">สินค้าขายดี</div>
+    <div class="cat">โปรโมชั่น</div>
+  </div>
+</section>
+<section>
+  <h3>สินค้าแนะนำ</h3>
+  <div class="products" id="products"></div>
+</section>
+<footer>MY SHOP · Online Store</footer>
+<script>
+const items=[
+ {name:"สินค้า A",price:199,emoji:"🎁"},
+ {name:"สินค้า B",price:299,emoji:"👜"},
+ {name:"สินค้า C",price:159,emoji:"🎧"},
+ {name:"สินค้า D",price:399,emoji:"⌚"}
+];
+let cart=[];
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.getElementById('products').innerHTML=items
+ .filter(x=>x.name.toLowerCase().includes(q))
+ .map((x,i)=>`<div class="product">
+ <div class="photo">${x.emoji}</div>
+ <h3>${x.name}</h3><p class="price">฿${x.price}</p>
+ <button onclick="add(${items.indexOf(x)})">เพิ่มลงตะกร้า</button>
+ </div>`).join('');
+}
+function add(i){
+ cart.push(items[i]);
+ document.getElementById('count').textContent=cart.length;
+}
+function showCart(){
+ if(!cart.length){alert('ยังไม่มีสินค้าในตะกร้า');return}
+ let total=cart.reduce((s,x)=>s+x.price,0);
+ alert('สินค้า '+cart.length+' ชิ้น\nยอดรวม ฿'+total+'\n\nนี่เป็นตะกร้าทดลอง');
+}
+render();
+</script>
+</body>
+</html>
