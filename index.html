@@ -1,321 +1,192 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
 <title>KINTOMKUN | กินต้มกัน</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{
+ --bg:#090909;--surface:#151515;--surface2:#202020;--text:#f7f2e8;--muted:#aaa39a;
+ --primary:#c8172d;--accent:#d8ad55;--line:#34302b;--shadow:0 12px 32px #0008;
+ --radius:18px;--glow:0 0 22px #c8172d55;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#fffaf0;color:#26352c;font-family:Arial,sans-serif}
-header{background:#174d38;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-.logo{font-size:22px;font-weight:bold}.logo small{display:block;font-size:11px;letter-spacing:2px}
-button{border:0;border-radius:12px;padding:11px 15px;background:#e87536;color:white;font-size:14px;font-weight:bold;cursor:pointer}
-input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:6px 0 12px;background:white}
-.search{padding:15px}.banner{margin:0 15px;padding:28px 20px;border-radius:18px;background:linear-gradient(120deg,#174d38,#39835b);color:white}
-.banner h2{font-size:25px;margin:0 0 8px}.banner p{line-height:1.6}.banner b{color:#ffe0a8}
-section{padding:16px}h3{margin:5px 0 14px}
-.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.product{background:white;border-radius:15px;overflow:hidden;padding-bottom:12px;box-shadow:0 2px 9px #0000000c}
-.photo{height:125px;background:#f4ead8;display:grid;place-items:center;font-size:48px;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Thai",sans-serif;transition:background .25s,color .25s}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:13px;padding:11px 15px;background:var(--primary);color:white;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}
+button:active{transform:scale(.97)}
+input,select,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin:6px 0 12px;background:var(--surface2);color:var(--text)}
+label{font-size:13px;color:var(--muted)}
+a{color:inherit}
+.topbar{position:sticky;top:0;z-index:10;background:#090909ee;backdrop-filter:blur(14px);border-bottom:2px solid var(--primary);padding:10px 15px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.brand{font-weight:1000;letter-spacing:1.5px;font-size:19px;text-align:center;color:var(--accent)}
+.brand small{display:block;font-size:10px;letter-spacing:2px;color:#eee}
+.top-actions{display:flex;gap:7px;justify-content:flex-end}
+.iconbtn{background:var(--surface2);border:1px solid var(--line);padding:10px 12px;font-size:18px}
+.cartbtn{white-space:nowrap}
+.hero{margin:15px;border:1px solid #6e2630;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 85% 10%,#6d1426,transparent 38%),linear-gradient(120deg,#16090b,#310c13 55%,#111);box-shadow:var(--shadow);min-height:190px;display:flex;align-items:center;padding:24px;position:relative}
+.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #d8ad5544;border-radius:50%;right:-45px;top:20px;box-shadow:0 0 0 18px #d8ad5510,0 0 0 38px #d8ad5508}
+.hero-content{position:relative;z-index:1;max-width:78%}
+.eyebrow{color:var(--accent);font-size:11px;font-weight:900;letter-spacing:3px}
+.hero h1{font-size:clamp(25px,6vw,39px);line-height:1.12;margin:9px 0}
+.hero p{color:#ddd;line-height:1.6;margin:0 0 15px;font-size:14px}
+.gold{color:var(--accent)}
+.benefits{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);margin:15px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.benefit{padding:14px 12px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.benefit:nth-child(odd){border-right:1px solid var(--line)}
+.benefit:nth-child(n+3){border-bottom:0}
+.benefit-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#241b12;color:var(--accent);font-size:18px}
+.benefit b{display:block;font-size:13px}.benefit small{color:var(--muted);font-size:11px}
+main{padding-bottom:95px}
+.section{padding:12px 15px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px}
+.section-head h2{font-size:19px;margin:0}
+.section-head span{font-size:11px;color:var(--accent);letter-spacing:1px}
+.search-wrap{padding:0 15px}
+.search-wrap input{background:var(--surface);border-color:var(--line);margin:4px 0 10px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 5px 16px #0003;padding-bottom:12px;min-width:0}
+.photo{height:145px;background:linear-gradient(135deg,var(--surface2),#34251b);display:grid;place-items:center;font-size:48px;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover}
-.product h4{margin:10px 10px 5px;font-size:15px}.price{color:#d7652c;font-size:17px;font-weight:bold;margin:8px 10px}
-.product button{margin:0 10px;width:calc(100% - 20px)}
-.panel{background:white;margin:15px;padding:16px;border-radius:15px}
-.wide{width:100%;margin-top:10px}.itemrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
-.itemrow button{padding:7px 9px}.muted{color:#777;font-size:13px}
-footer{text-align:center;padding:25px;color:#888;font-size:12px}
-.smallbtn{padding:7px 10px;margin:3px}.notice{padding:12px;margin:15px;border-radius:10px;background:#fff0d8;color:#754a20}
-.modal{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
-.modalbox{background:white;border-radius:18px;padding:20px;width:100%;max-width:420px;max-height:85vh;overflow:auto}
+.product h3{font-size:14px;line-height:1.4;margin:10px 10px 5px;min-height:39px}
+.price{color:var(--accent);font-size:18px;font-weight:900;margin:7px 10px 10px}
+.product button{display:block;width:calc(100% - 20px);margin:0 10px;padding:10px;font-size:13px}
+.promo-strip{margin:8px 15px 12px;padding:16px;border-radius:18px;border:1px solid #674a21;background:linear-gradient(110deg,#21170b,#3a1b18);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.promo-strip strong{font-size:17px;color:var(--accent)}
+.promo-strip small{display:block;color:#c9bda9;margin-top:4px}
+.promo-mark{font-size:28px}
+.notice{padding:12px;margin:12px 15px;border-radius:12px;background:#332515;color:#f4d69b;border:1px solid #6a4a20;font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);margin:15px;padding:16px;border-radius:18px;box-shadow:var(--shadow)}
+.panel h2,.panel h3{margin:4px 0 14px}
+.wide{width:100%;margin-top:9px}
+.itemrow{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.itemrow button{padding:7px 11px;margin-left:4px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.smallbtn{padding:7px 10px;margin:3px;font-size:12px}
+.bottom-nav{position:fixed;z-index:12;bottom:0;left:0;right:0;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:#090909f2;backdrop-filter:blur(16px);border-top:1px solid var(--primary);display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 -8px 25px #0008}
+.bottom-nav button{background:transparent;color:#aaa;padding:5px 2px;border-radius:10px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom-nav button span{font-size:19px}
+.bottom-nav button.active{color:var(--accent)}
+footer{text-align:center;padding:25px 15px 110px;color:var(--muted);font-size:11px}
+.modal{position:fixed;inset:0;background:#000b;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
+.modalbox{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:430px;max-height:85vh;overflow:auto;box-shadow:var(--shadow)}
+.theme-tools{display:flex;align-items:center;gap:8px;margin:8px 0 14px}
+.theme-tools select{margin:0;flex:1}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+body[data-theme="minimal"]{--bg:#f7f7f5;--surface:#fff;--surface2:#f0f0ed;--text:#202020;--muted:#777;--primary:#333;--accent:#777;--line:#e5e5e0;--shadow:0 5px 20px #0000000a}
+body[data-theme="modern"]{--bg:#f3f5f7;--surface:#fff;--surface2:#f4f6f8;--text:#17202b;--muted:#697586;--primary:#1e293b;--accent:#b68a45;--line:#e3e8ee}
+body[data-theme="flat"]{--bg:#f5f5f5;--surface:#fff;--surface2:#eee;--text:#222;--muted:#666;--primary:#d32f2f;--accent:#f0a000;--line:#ddd;--radius:5px;--shadow:none}
+body[data-theme="material"]{--bg:#f2f2f2;--surface:#fff;--surface2:#f7f7f7;--text:#212121;--muted:#666;--primary:#b71c1c;--accent:#c69b42;--line:#ddd;--shadow:0 4px 12px #0002}
+body[data-theme="glass"]{--bg:#101820;--surface:#ffffff18;--surface2:#ffffff20;--text:#fff;--muted:#c5d0d8;--primary:#bb3156;--accent:#e6c5ff;--line:#ffffff35;--shadow:0 12px 32px #0005}
+body[data-theme="neumorphism"]{--bg:#dfe3e8;--surface:#e5e9ee;--surface2:#e5e9ee;--text:#343b45;--muted:#737d89;--primary:#a84b57;--accent:#9b7840;--line:#d5dae0;--shadow:7px 7px 16px #bfc4ca,-7px -7px 16px #fff}
+body[data-theme="clay"]{--bg:#f4e9df;--surface:#fff5ec;--surface2:#ffe9dc;--text:#593d37;--muted:#94756b;--primary:#e46e5c;--accent:#d49b38;--line:#f1d7c9;--radius:25px;--shadow:0 9px 0 #e6c9ba}
+body[data-theme="gradient"]{--bg:#1a1028;--surface:#291b3d;--surface2:#38234d;--text:#fff;--muted:#c7b6d8;--primary:#d43f83;--accent:#f5c56c;--line:#513c62}
+body[data-theme="mesh"]{--bg:#111827;--surface:#202b43;--surface2:#2b3852;--text:#fff;--muted:#b8c3d7;--primary:#8b5cf6;--accent:#5eead4;--line:#3d4b66}
+body[data-theme="aurora"]{--bg:#071b20;--surface:#102c30;--surface2:#173c3c;--text:#f1ffff;--muted:#a9ceca;--primary:#168f82;--accent:#a5f3d0;--line:#28514e}
+body[data-theme="neon"]{--bg:#080812;--surface:#151528;--surface2:#20203a;--text:#fff;--muted:#b8b8d8;--primary:#ff176b;--accent:#00f5ff;--line:#38385c;--glow:0 0 18px #00f5ff66}
+body[data-theme="cyberpunk"]{--bg:#10091b;--surface:#1c1230;--surface2:#29163e;--text:#fff;--muted:#d0b8e9;--primary:#ff2e93;--accent:#00e5ff;--line:#57315f}
+body[data-theme="darkfuture"]{--bg:#05080d;--surface:#101722;--surface2:#182333;--text:#e8f2ff;--muted:#93a6bd;--primary:#2563eb;--accent:#32e6c5;--line:#26364a}
+body[data-theme="ai"]{--bg:#0d1020;--surface:#191d35;--surface2:#242a48;--text:#f6f7ff;--muted:#b5bbd8;--primary:#7762ff;--accent:#54e2d0;--line:#3a4167}
+body[data-theme="holo"]{--bg:#11101b;--surface:#211e31;--surface2:#302b43;--text:#fff;--muted:#c9c0dd;--primary:#a855f7;--accent:#67e8f9;--line:#514568}
+body[data-theme="cartoon"]{--bg:#fff5d9;--surface:#fff;--surface2:#fff0b8;--text:#33251b;--muted:#806d5b;--primary:#ed493e;--accent:#f0a51c;--line:#33251b;--radius:10px;--shadow:3px 4px 0 #33251b}
+body[data-theme="kawaii"]{--bg:#fff0f5;--surface:#fffafd;--surface2:#ffe5ef;--text:#5b3d51;--muted:#a17b91;--primary:#ed83ad;--accent:#b28add;--line:#f4cfe0;--radius:22px}
+body[data-theme="illustration"]{--bg:#f7efe4;--surface:#fffaf1;--surface2:#f1e2cd;--text:#3d3025;--muted:#86745f;--primary:#bd593d;--accent:#d69a42;--line:#e4d1b8}
+body[data-theme="isometric"]{--bg:#eaf0f4;--surface:#fff;--surface2:#e5edf4;--text:#1c3344;--muted:#688092;--primary:#236a91;--accent:#d19b42;--line:#cfdae2}
+body[data-theme="handdrawn"]{--bg:#faf4e8;--surface:#fffaf0;--surface2:#f4ead7;--text:#453b2e;--muted:#877966;--primary:#a94b39;--accent:#b38b3f;--line:#cfc0a8;--radius:8px;--shadow:2px 3px 0 #cfc0a8}
+body[data-theme="3dcartoon"]{--bg:#eaf4ff;--surface:#fff;--surface2:#e0efff;--text:#253b5a;--muted:#7186a1;--primary:#397de0;--accent:#ffad42;--line:#d2e2f5;--radius:24px;--shadow:0 8px 0 #c8dcf4}
+body[data-theme="3dreal"]{--bg:#111;--surface:#1d1d1d;--surface2:#292929;--text:#f5f5f5;--muted:#aaa;--primary:#9c2525;--accent:#c6a15b;--line:#444;--shadow:0 15px 35px #0009}
+body[data-theme="brutal"]{--bg:#f2f0e8;--surface:#fff;--surface2:#eee;--text:#111;--muted:#555;--primary:#ff3b20;--accent:#d7ff00;--line:#111;--radius:0;--shadow:5px 5px 0 #111}
+body[data-theme="retro"]{--bg:#211c35;--surface:#302849;--surface2:#43365d;--text:#fff2d0;--muted:#c8b6a1;--primary:#ef6b4a;--accent:#f4cf62;--line:#64516f}
+body[data-theme="vintage"]{--bg:#eee3ce;--surface:#f8f0df;--surface2:#e9dcc4;--text:#493a2c;--muted:#86735e;--primary:#874b39;--accent:#b28a4c;--line:#d5c4a7}
+body[data-theme="luxury"]{--bg:#090909;--surface:#151515;--surface2:#202020;--text:#f7f2e8;--muted:#aaa39a;--primary:#c8172d;--accent:#d8ad55;--line:#34302b}
+body[data-theme="corporate"]{--bg:#f3f6fa;--surface:#fff;--surface2:#edf1f6;--text:#233247;--muted:#718096;--primary:#234b78;--accent:#c49a4a;--line:#dbe3ec}
+body[data-theme="creative"]{--bg:#fff4e8;--surface:#fff;--surface2:#ffe6d2;--text:#38233e;--muted:#806b85;--primary:#9b45c2;--accent:#f28b32;--line:#ecd2e8}
+body[data-theme="gaming"]{--bg:#090b13;--surface:#171b2b;--surface2:#222940;--text:#f4f6ff;--muted:#9ca8c8;--primary:#6d4aff;--accent:#00e0a4;--line:#343e5e}
+body[data-theme="editorial"]{--bg:#f5f0e8;--surface:#fffdf8;--surface2:#eee8de;--text:#28231f;--muted:#82776b;--primary:#8f2929;--accent:#b28a4c;--line:#ded5c8;--radius:4px;--shadow:none}
+@media(min-width:700px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{max-width:1100px;margin:20px auto}.benefits{max-width:1100px;margin:15px auto}.section,.search-wrap{max-width:1100px;margin:auto}.products{gap:18px}.photo{height:190px}}
 </style>
 </head>
-<body>
-<header>
- <div class="logo">KINTOMKUN <small>กินต้มกัน · อร่อยทุกมื้อ</small></div>
- <div>
-  <button onclick="showCart()">🛒 ตะกร้า <span id="count">0</span></button>
-  <button style="background:transparent" onclick="showAdmin()">⚙️</button>
- </div>
+<body data-theme="luxury">
+<header class="topbar">
+ <div><button class="iconbtn" onclick="showThemes()" aria-label="ธีม">☷</button></div>
+ <div class="brand">KINTOMKUN <small>กินต้มกัน · อร่อยทุกมื้อ</small></div>
+ <div class="top-actions"><button class="iconbtn" onclick="showAdmin()" aria-label="แอดมิน">♙</button><button class="cartbtn" onclick="showCart()">🛒 <span id="count">0</span></button></div>
 </header>
-
-<div class="search"><input id="search" placeholder="ค้นหาสินค้า..." oninput="render()"></div>
-<div class="banner">
- <h2>ยินดีต้อนรับสู่ KINTOMKUN</h2>
- <p>เลือกสินค้าที่ต้องการ แล้วเพิ่มลงตะกร้าได้เลย</p>
- <b>ขอบคุณที่อุดหนุนร้านของเรา</b>
-</div>
-<div id="status" class="notice">กำลังโหลดสินค้า...</div>
-<section>
- <h3>สินค้าทั้งหมด</h3>
- <div class="products" id="products"></div>
-</section>
-
-<div class="panel" id="cartPanel" style="display:none">
- <h3>🛒 ตะกร้าสินค้า</h3>
- <div id="cartItems"></div>
- <h3 id="total">รวม ฿0</h3>
- <h3>ข้อมูลผู้สั่งซื้อ</h3>
- <input id="customer" placeholder="ชื่อผู้สั่งซื้อ">
- <input id="phone" placeholder="เบอร์โทรศัพท์" type="tel">
- <input id="address" placeholder="ที่อยู่จัดส่ง">
- <button class="wide" onclick="copyOrder()">คัดลอกข้อความสั่งซื้อ</button>
- <p class="muted">หลังคัดลอกแล้ว กรุณาส่งข้อความให้ทางร้านเพื่อยืนยันออเดอร์</p>
- <button class="wide" style="background:#777" onclick="closeCart()">กลับไปเลือกสินค้า</button>
-</div>
-
-<div class="panel" id="adminPanel" style="display:none">
- <h3>⚙️ จัดการร้านค้า</h3>
- <div id="loginBox">
-  <p>เข้าสู่ระบบผู้ดูแลร้าน</p>
-  <input id="adminEmail" type="email" placeholder="อีเมลแอดมิน">
-  <input id="adminPassword" type="password" placeholder="รหัสผ่าน">
-  <button class="wide" onclick="loginAdmin()">เข้าสู่ระบบ</button>
+<main>
+ <div class="hero"><div class="hero-content"><div class="eyebrow">WELCOME TO KINTOMKUN</div><h1>รสชาติที่ใช่<br><span class="gold">เลือกได้ทุกวัน</span></h1><p>เลือกสินค้าที่ต้องการ เพิ่มลงตะกร้า แล้วสั่งซื้อได้ง่าย ๆ</p><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">เลือกซื้อสินค้า →</button></div></div>
+ <div class="benefits">
+  <div class="benefit"><div class="benefit-icon">✦</div><div><b>คัดสรรสินค้า</b><small>เลือกสินค้าคุณภาพ</small></div></div>
+  <div class="benefit"><div class="benefit-icon">♧</div><div><b>สั่งซื้อง่าย</b><small>เลือกแล้วเพิ่มลงตะกร้า</small></div></div>
+  <div class="benefit"><div class="benefit-icon">◇</div><div><b>ดูแลทุกออเดอร์</b><small>ใส่ใจทุกคำสั่งซื้อ</small></div></div>
+  <div class="benefit"><div class="benefit-icon">♡</div><div><b>ขอบคุณที่อุดหนุน</b><small>ร้าน KINTOMKUN</small></div></div>
  </div>
- <div id="manageBox" style="display:none">
-  <p id="adminMessage" class="muted"></p>
-  <h3>เพิ่มสินค้าใหม่</h3>
-  <input id="newName" placeholder="ชื่อสินค้า">
-  <input id="newPrice" type="number" min="0" step="0.01" placeholder="ราคา">
-  <label>รูปสินค้า (เลือกจากโทรศัพท์)</label>
-  <input id="newImageFile" type="file" accept="image/*">
-  <label>ตัวเลือกสินค้า เช่น กลิ่น (คั่นแต่ละตัวเลือกด้วยเครื่องหมาย ,)</label>
-  <textarea id="newOptions" rows="3" placeholder="เช่น องุ่น, องุ่นเคียวโฮ, บลูไอซ์"></textarea>
-  <button class="wide" onclick="addProduct()">+ เพิ่มสินค้า</button>
-  <hr>
-  <h3>รายการสินค้า</h3>
-  <div id="adminItems"></div>
-  <button class="wide" style="background:#777" onclick="logoutAdmin()">ออกจากระบบแอดมิน</button>
+ <div class="promo-strip"><div><strong>✦ SPECIAL PICKS</strong><small>สินค้าพร้อมให้เลือกช้อป</small></div><div class="promo-mark">♛</div></div>
+ <div class="search-wrap"><input id="search" placeholder="⌕  ค้นหาสินค้า..." oninput="render()"></div>
+ <section class="section" id="shop"><div class="section-head"><h2>สินค้าทั้งหมด</h2><span>OUR PRODUCTS</span></div><div id="status" class="notice">กำลังโหลดสินค้า...</div><div class="products" id="products"></div></section>
+ <div class="panel" id="cartPanel" style="display:none">
+  <h2>🛒 ตะกร้าสินค้า</h2><div id="cartItems"></div><h2 id="total">รวม ฿0</h2>
+  <h3>ข้อมูลผู้สั่งซื้อ</h3><input id="customer" placeholder="ชื่อผู้สั่งซื้อ"><input id="phone" placeholder="เบอร์โทรศัพท์" type="tel"><input id="address" placeholder="ที่อยู่จัดส่ง">
+  <button class="wide" onclick="copyOrder()">คัดลอกข้อความสั่งซื้อ</button><p class="muted">หลังคัดลอกแล้ว กรุณาส่งข้อความให้ทางร้านเพื่อยืนยันออเดอร์</p><button class="wide" style="background:#666" onclick="closeCart()">กลับไปเลือกสินค้า</button>
  </div>
- <button class="wide" style="background:#777" onclick="closeAdmin()">ปิดหน้าจัดการ</button>
-</div>
-
-<div class="modal" id="optionModal">
- <div class="modalbox">
-  <h3 id="optionTitle">เลือกตัวเลือกสินค้า</h3>
-  <div id="optionChoices"></div>
-  <button class="wide" onclick="confirmAdd()">เพิ่มลงตะกร้า</button>
-  <button class="wide" style="background:#777" onclick="closeOption()">ยกเลิก</button>
+ <div class="panel" id="adminPanel" style="display:none">
+  <h2>⚙️ จัดการร้านค้า</h2><div id="loginBox"><p>เข้าสู่ระบบผู้ดูแลร้าน</p><input id="adminEmail" type="email" placeholder="อีเมลแอดมิน"><input id="adminPassword" type="password" placeholder="รหัสผ่าน"><button class="wide" onclick="loginAdmin()">เข้าสู่ระบบ</button></div>
+  <div id="manageBox" style="display:none"><p id="adminMessage" class="muted"></p><h3>เพิ่มสินค้าใหม่</h3><input id="newName" placeholder="ชื่อสินค้า"><input id="newPrice" type="number" min="0" step="0.01" placeholder="ราคา"><label>รูปสินค้า</label><input id="newImageFile" type="file" accept="image/*"><label>ตัวเลือกสินค้า คั่นด้วยเครื่องหมาย ,</label><textarea id="newOptions" rows="3" placeholder="เช่น องุ่น, องุ่นเคียวโฮ, บลูไอซ์"></textarea><button class="wide" onclick="addProduct()">+ เพิ่มสินค้า</button><hr><h3>รายการสินค้า</h3><div id="adminItems"></div><button class="wide" style="background:#666" onclick="logoutAdmin()">ออกจากระบบแอดมิน</button></div>
+  <button class="wide" style="background:#666" onclick="closeAdmin()">ปิดหน้าจัดการ</button>
  </div>
-</div>
-
-<footer>KINTOMKUN · กินต้มกัน<br>ขอบคุณที่อุดหนุนร้านของเรา ❤️</footer>
-
+</main>
+<nav class="bottom-nav">
+ <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'});setNav(this)"><span>⌂</span>หน้าแรก</button>
+ <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'});setNav(this)"><span>▦</span>สินค้า</button>
+ <button onclick="showThemes();setNav(this)"><span>◈</span>ธีมร้าน</button>
+ <button onclick="showAdmin();setNav(this)"><span>♙</span>แอดมิน</button>
+ <button onclick="showCart();setNav(this)"><span>🛒</span>ตะกร้า</button>
+</nav>
+<div class="modal" id="optionModal"><div class="modalbox"><h3 id="optionTitle">เลือกตัวเลือกสินค้า</h3><div id="optionChoices"></div><button class="wide" onclick="confirmAdd()">เพิ่มลงตะกร้า</button><button class="wide" style="background:#666" onclick="closeOption()">ยกเลิก</button></div></div>
+<div class="modal" id="themeModal"><div class="modalbox"><h2>เลือกสไตล์หน้าร้าน</h2><p class="muted">มีครบ 30 สไตล์ เปลี่ยนได้ทันทีและบันทึกไว้ในเครื่องนี้</p><div class="theme-tools"><select id="themeSelect" onchange="applyTheme(this.value)"></select><button onclick="applyTheme(document.getElementById('themeSelect').value)">ใช้ธีม</button></div><p class="muted" id="themeDesc">ธีมเริ่มต้น: Luxury ดำ-แดง-ทอง</p><button class="wide" style="background:#666" onclick="closeThemes()">ปิด</button></div></div>
+<footer>KINTOMKUN · กินต้มกัน<br>ขอบคุณที่อุดหนุนร้านของเรา</footer>
 <script>
 const SUPABASE_URL="https://qulxqbnibmnjwhaptrnj.supabase.co";
-const SUPABASE_KEY="sb_publishable_eyQUNBEskFHYBsPhCK-A3A_L2U11B47";
+const SUPABASE_KEY="sb_publishable_eyQUNBEskFHYBsPhCK-A3L2U11B47";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let items=[];
-let cart=JSON.parse(localStorage.getItem("kintomkun_cart")||"[]");
-let pendingProduct=null;
-
-function safe(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function parseOptions(s){
- return String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
-}
-async function uploadImage(file){
- if(!file)return null;
- if(!file.type.startsWith("image/"))throw new Error("กรุณาเลือกไฟล์รูปภาพ");
- if(file.size>5*1024*1024)throw new Error("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
- const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
- const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
- const {error}=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false});
- if(error)throw error;
- const {data}=db.storage.from("product-images").getPublicUrl(path);
- return data.publicUrl;
-}
-async function loadProducts(){
- const status=document.getElementById("status");
- status.style.display="block";status.textContent="กำลังโหลดสินค้า...";
- const {data,error}=await db.from("products")
- .select("id,name,price,image_url,options")
- .eq("is_active",true).order("created_at",{ascending:true});
- if(error){status.textContent="โหลดสินค้าไม่สำเร็จ: "+error.message;return}
- items=data||[];
- status.style.display=items.length?"none":"block";
- if(!items.length)status.textContent="ยังไม่มีสินค้า";
- render();
-}
-function render(){
- const q=document.getElementById("search").value.toLowerCase();
- const list=items.filter(x=>x.name.toLowerCase().includes(q));
- document.getElementById("products").innerHTML=list.map(x=>`
- <div class="product">
-  <div class="photo">${x.image_url?`<img src="${safe(x.image_url)}" alt="${safe(x.name)}">`:"🛍️"}</div>
-  <h4>${safe(x.name)}</h4>
-  <div class="price">฿${Number(x.price).toLocaleString("th-TH")}</div>
-  <button onclick="startAdd('${x.id}')">+ เพิ่มลงตะกร้า</button>
- </div>`).join("")||"<p>ไม่พบสินค้าที่ค้นหา</p>";
- updateCount();
-}
-function startAdd(id){
- const item=items.find(x=>x.id===id);if(!item)return;
- const opts=Array.isArray(item.options)?item.options:[];
- if(opts.length){
-  pendingProduct=item;
-  document.getElementById("optionTitle").textContent="เลือกตัวเลือก: "+item.name;
-  document.getElementById("optionChoices").innerHTML=
-   `<select id="chosenOption">${opts.map(o=>`<option value="${safe(o)}">${safe(o)}</option>`).join("")}</select>`;
-  document.getElementById("optionModal").style.display="flex";
- }else addToCart(item,null);
-}
+let items=[],cart=JSON.parse(localStorage.getItem("kintomkun_cart")||"[]"),pendingProduct=null;
+const themes=[
+["minimal","Minimal"],["modern","Modern"],["flat","Flat Design"],["material","Material Design"],["glass","Glassmorphism"],["neumorphism","Neumorphism"],["clay","Claymorphism"],["gradient","Gradient"],["mesh","Mesh Gradient"],["aurora","Aurora"],["neon","Neon"],["cyberpunk","Cyberpunk"],["darkfuture","Dark Futuristic"],["ai","AI Futuristic"],["holo","Holographic"],["cartoon","Cartoon"],["kawaii","Cute / Kawaii"],["illustration","Illustration"],["isometric","Isometric"],["handdrawn","Hand Drawn"],["3dcartoon","3D Cartoon"],["3dreal","3D Realistic"],["brutal","Brutalism"],["retro","Retro"],["vintage","Vintage"],["luxury","Luxury"],["corporate","Corporate"],["creative","Creative"],["gaming","Gaming"],["editorial","Editorial"]
+];
+function initThemes(){const sel=document.getElementById("themeSelect");sel.innerHTML=themes.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");const saved=localStorage.getItem("kintomkun_theme")||"luxury";applyTheme(saved)}
+function applyTheme(theme){if(!themes.some(t=>t[0]===theme))theme="luxury";document.body.dataset.theme=theme;localStorage.setItem("kintomkun_theme",theme);const sel=document.getElementById("themeSelect");if(sel)sel.value=theme;const found=themes.find(t=>t[0]===theme);const desc=document.getElementById("themeDesc");if(desc)desc.textContent="ธีมที่ใช้อยู่: "+found[1]}
+function showThemes(){document.getElementById("themeModal").style.display="flex"}
+function closeThemes(){document.getElementById("themeModal").style.display="none"}
+function setNav(el){document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));el.classList.add("active")}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function parseOptions(s){return String(s||"").split(",").map(x=>x.trim()).filter(Boolean)}
+async function uploadImage(file){if(!file)return null;if(!file.type.startsWith("image/"))throw new Error("กรุณาเลือกไฟล์รูปภาพ");if(file.size>5*1024*1024)throw new Error("รูปภาพต้องมีขนาดไม่เกิน 5 MB");const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return db.storage.from("product-images").getPublicUrl(path).data.publicUrl}
+async function loadProducts(){const status=document.getElementById("status");status.style.display="block";status.textContent="กำลังโหลดสินค้า...";const {data,error}=await db.from("products").select("id,name,price,image_url,options").eq("is_active",true).order("created_at",{ascending:true});if(error){status.textContent="โหลดสินค้าไม่สำเร็จ: "+error.message;return}items=data||[];status.style.display=items.length?"none":"block";if(!items.length)status.textContent="ยังไม่มีสินค้า";render()}
+function render(){const q=(document.getElementById("search").value||"").toLowerCase();const list=items.filter(x=>String(x.name).toLowerCase().includes(q));document.getElementById("products").innerHTML=list.map(x=>`<article class="product"><div class="photo">${x.image_url?`<img src="${safe(x.image_url)}" alt="${safe(x.name)}">`:"🛍️"}</div><h3>${safe(x.name)}</h3><div class="price">฿${Number(x.price).toLocaleString("th-TH")}</div><button onclick="startAdd('${x.id}')">+ เพิ่มลงตะกร้า</button></article>`).join("")||"<p>ไม่พบสินค้าที่ค้นหา</p>";updateCount()}
+function startAdd(id){const item=items.find(x=>x.id===id);if(!item)return;const opts=Array.isArray(item.options)?item.options:[];if(opts.length){pendingProduct=item;document.getElementById("optionTitle").textContent="เลือกตัวเลือก: "+item.name;document.getElementById("optionChoices").innerHTML=`<select id="chosenOption">${opts.map(o=>`<option value="${safe(o)}">${safe(o)}</option>`).join("")}</select>`;document.getElementById("optionModal").style.display="flex"}else addToCart(item,null)}
 function closeOption(){document.getElementById("optionModal").style.display="none";pendingProduct=null}
-function confirmAdd(){
- if(!pendingProduct)return;
- const option=document.getElementById("chosenOption")?.value||null;
- addToCart(pendingProduct,option);closeOption();
-}
-function addToCart(item,option){
- const key=item.id+"|"+(option||"");
- const found=cart.find(x=>x.key===key);
- if(found)found.qty++;
- else cart.push({key,id:item.id,option,qty:1});
- saveCart();alert("เพิ่ม "+item.name+(option?" ("+option+")":"")+" ลงตะกร้าแล้ว");
-}
+function confirmAdd(){if(!pendingProduct)return;addToCart(pendingProduct,document.getElementById("chosenOption")?.value||null);closeOption()}
+function addToCart(item,option){const key=item.id+"|"+(option||"");const found=cart.find(x=>x.key===key);if(found)found.qty++;else cart.push({key,id:item.id,option,qty:1});saveCart();alert("เพิ่ม "+item.name+(option?" ("+option+")":"")+" ลงตะกร้าแล้ว")}
 function saveCart(){localStorage.setItem("kintomkun_cart",JSON.stringify(cart));updateCount()}
-function updateCount(){document.getElementById("count").textContent=cart.reduce((s,x)=>s+x.qty,0)}
-function showCart(){document.getElementById("cartPanel").style.display="block";drawCart();document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"})}
+function updateCount(){document.getElementById("count").textContent=cart.reduce((s,x)=>s+(Number(x.qty)||0),0)}
+function showCart(){document.getElementById("cartPanel").style.display="block";drawCart();document.getElementById("cartPanel").scrollIntoView({behavior:"smooth",block:"start"})}
 function closeCart(){document.getElementById("cartPanel").style.display="none"}
-function changeQty(key,n){
- const x=cart.find(item=>String(item.key)===String(key));
- if(!x)return;
- if(n<0 && x.qty<=1){
-   cart=cart.filter(item=>String(item.key)!==String(key));
- }else{
-   x.qty+=n;
- }
- saveCart();
- drawCart();
-}
-function drawCart(){
- let total=0;
- const rows=cart.map(x=>{
-  const item=items.find(p=>p.id===x.id);if(!item)return "";
-  total+=Number(item.price)*x.qty;
-  return `<div class="itemrow">
-   <div>${safe(item.name)}${x.option?" · "+safe(x.option):""}<br>฿${Number(item.price)} × ${x.qty}</div>
-   <div><button onclick="changeQty('${safe(x.key)}',-1)">−</button><button onclick="changeQty('${safe(x.key)}',1)">+</button></div>
-  </div>`;
- }).join("");
- document.getElementById("cartItems").innerHTML=rows||"<p>ยังไม่มีสินค้าในตะกร้า</p>";
- document.getElementById("total").textContent="รวม ฿"+total.toLocaleString("th-TH");
-}
-function copyOrder(){
- if(!cart.length){alert("กรุณาเลือกสินค้าก่อน");return}
- const name=document.getElementById("customer").value.trim();
- const phone=document.getElementById("phone").value.trim();
- const address=document.getElementById("address").value.trim();
- if(!name||!phone||!address){alert("กรุณากรอกชื่อ เบอร์โทร และที่อยู่ให้ครบ");return}
- let total=0;
- const lines=cart.map(x=>{
-  const item=items.find(p=>p.id===x.id);if(!item)return "";
-  total+=Number(item.price)*x.qty;
-  return item.name+(x.option?" ("+x.option+")":"")+" x "+x.qty+" = ฿"+Number(item.price)*x.qty;
- }).filter(Boolean);
- const message="ออเดอร์ KINTOMKUN\nชื่อ: "+name+"\nเบอร์โทร: "+phone+"\nที่อยู่: "+address+"\n\n"+lines.join("\n")+"\n\nรวมทั้งหมด ฿"+total;
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(message).then(()=>alert("คัดลอกออเดอร์แล้ว กรุณาส่งข้อความให้ทางร้าน")).catch(()=>fallbackCopy(message));
- }else fallbackCopy(message);
-}
-function fallbackCopy(message){
- const t=document.createElement("textarea");t.value=message;document.body.appendChild(t);t.select();
- try{document.execCommand("copy");alert("คัดลอกออเดอร์แล้ว กรุณาส่งข้อความให้ทางร้าน")}catch(e){alert(message)}
- t.remove();
-}
+function changeQty(encodedKey,n){const key=decodeURIComponent(encodedKey);const x=cart.find(item=>String(item.key)===key);if(!x)return;const qty=Number(x.qty)||0;if(n<0&&qty<=1)cart=cart.filter(item=>String(item.key)!==key);else x.qty=qty+n;saveCart();drawCart()}
+function drawCart(){let total=0;const rows=cart.map(x=>{const item=items.find(p=>p.id===x.id);if(!item)return "";total+=Number(item.price)*x.qty;const encoded=encodeURIComponent(x.key);return `<div class="itemrow"><div>${safe(item.name)}${x.option?" · "+safe(x.option):""}<br>฿${Number(item.price)} × ${x.qty}</div><div><button onclick="changeQty('${encoded}',-1)">−</button><button onclick="changeQty('${encoded}',1)">+</button></div></div>`}).join("");document.getElementById("cartItems").innerHTML=rows||"<p>ยังไม่มีสินค้าในตะกร้า</p>";document.getElementById("total").textContent="รวม ฿"+total.toLocaleString("th-TH")}
+function copyOrder(){if(!cart.length){alert("กรุณาเลือกสินค้าก่อน");return}const name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim();if(!name||!phone||!address){alert("กรุณากรอกชื่อ เบอร์โทร และที่อยู่ให้ครบ");return}let total=0;const lines=cart.map(x=>{const item=items.find(p=>p.id===x.id);if(!item)return "";total+=Number(item.price)*x.qty;return item.name+(x.option?" ("+x.option+")":"")+" x "+x.qty+" = ฿"+Number(item.price)*x.qty}).filter(Boolean);const message="ออเดอร์ KINTOMKUN\nชื่อ: "+name+"\nเบอร์โทร: "+phone+"\nที่อยู่: "+address+"\n\n"+lines.join("\n")+"\n\nรวมทั้งหมด ฿"+total;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(message).then(()=>alert("คัดลอกออเดอร์แล้ว กรุณาส่งข้อความให้ทางร้าน")).catch(()=>fallbackCopy(message));else fallbackCopy(message)}
+function fallbackCopy(message){const t=document.createElement("textarea");t.value=message;document.body.appendChild(t);t.select();try{document.execCommand("copy");alert("คัดลอกออเดอร์แล้ว กรุณาส่งข้อความให้ทางร้าน")}catch(e){alert(message)}t.remove()}
 function showAdmin(){document.getElementById("adminPanel").style.display="block";document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});checkSession()}
 function closeAdmin(){document.getElementById("adminPanel").style.display="none"}
-async function loginAdmin(){
- const email=document.getElementById("adminEmail").value.trim();
- const password=document.getElementById("adminPassword").value;
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){alert("เข้าสู่ระบบไม่สำเร็จ: "+error.message);return}
- await checkSession();
-}
-async function checkSession(){
- const {data}=await db.auth.getSession();const user=data.session?.user;
- if(!user){document.getElementById("loginBox").style.display="block";document.getElementById("manageBox").style.display="none";return}
- if(user.app_metadata?.role!=="admin"){alert("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลร้าน");await db.auth.signOut();return}
- document.getElementById("loginBox").style.display="none";
- document.getElementById("manageBox").style.display="block";
- document.getElementById("adminMessage").textContent="เข้าสู่ระบบแล้ว: "+user.email;
- renderAdmin();
-}
-async function logoutAdmin(){
- await db.auth.signOut();
- document.getElementById("loginBox").style.display="block";
- document.getElementById("manageBox").style.display="none";
-}
-async function addProduct(){
- const name=document.getElementById("newName").value.trim();
- const price=Number(document.getElementById("newPrice").value);
- const file=document.getElementById("newImageFile").files[0];
- const options=parseOptions(document.getElementById("newOptions").value);
- if(!name||!Number.isFinite(price)||price<0){alert("กรุณากรอกชื่อและราคาที่ถูกต้อง");return}
- try{
-  const image_url=await uploadImage(file);
-  const {error}=await db.from("products").insert({name,price,description:"",image_url,options,is_active:true});
-  if(error)throw error;
-  document.getElementById("newName").value="";
-  document.getElementById("newPrice").value="";
-  document.getElementById("newImageFile").value="";
-  document.getElementById("newOptions").value="";
-  await loadProducts();await renderAdmin();alert("เพิ่มสินค้าแล้ว");
- }catch(e){alert("เพิ่มสินค้าไม่สำเร็จ: "+e.message)}
-}
-async function editProduct(id){
- const item=items.find(x=>x.id===id);
- if(!item){alert("ไม่พบสินค้า");return}
- const name=prompt("แก้ไขชื่อสินค้า",item.name);if(name===null)return;
- const priceText=prompt("แก้ไขราคา",item.price);if(priceText===null)return;
- const opts=prompt("ตัวเลือกสินค้า คั่นด้วยเครื่องหมาย , (เว้นว่างหากไม่มี)",(item.options||[]).join(", "));
- if(opts===null)return;
- const fileInput=document.createElement("input");
- fileInput.type="file";fileInput.accept="image/*";
- const changeImage=confirm("ต้องการเลือกรูปใหม่จากโทรศัพท์หรือไม่?");
- let file=null;
- if(changeImage){
-  const picked=await new Promise(resolve=>{
-   fileInput.onchange=()=>resolve(fileInput.files[0]||null);
-   fileInput.click();
-  });
-  file=picked;
-  if(!file){alert("ไม่ได้เลือกรูปใหม่ จะคงรูปเดิมไว้");}
- }
- const price=Number(priceText);
- if(!name.trim()||!Number.isFinite(price)||price<0){alert("ข้อมูลไม่ถูกต้อง");return}
- try{
-  let image_url=item.image_url;
-  if(file)image_url=await uploadImage(file);
-  const {error}=await db.from("products").update({
-   name:name.trim(),price,image_url,options:parseOptions(opts),updated_at:new Date().toISOString()
-  }).eq("id",id);
-  if(error)throw error;
-  await loadProducts();await renderAdmin();alert("บันทึกการแก้ไขแล้ว");
- }catch(e){alert("แก้ไขไม่สำเร็จ: "+e.message)}
-}
-async function toggleProduct(id,active){
- const {error}=await db.from("products").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);
- if(error){alert("เปลี่ยนสถานะไม่สำเร็จ: "+error.message);return}
- await loadProducts();await renderAdmin();
-}
-async function renderAdmin(){
- const {data,error}=await db.from("products").select("id,name,price,is_active,options").order("created_at",{ascending:true});
- if(error){document.getElementById("adminItems").textContent=error.message;return}
- document.getElementById("adminItems").innerHTML=(data||[]).map(x=>`
- <div class="itemrow">
-  <div>${safe(x.name)}<br>฿${Number(x.price)} · ${x.is_active?"กำลังขาย":"ซ่อนอยู่"}<br><span class="muted">ตัวเลือก: ${safe((x.options||[]).join(", ")||"ไม่มี")}</span></div>
-  <div><button class="smallbtn" onclick="editProduct('${x.id}')">แก้ไข</button>
-  <button class="smallbtn" style="background:#777" onclick="toggleProduct('${x.id}',${x.is_active})">${x.is_active?"ซ่อน":"เปิดขาย"}</button></div>
- </div>`).join("");
-}
-db.auth.onAuthStateChange((_event,session)=>{
- if(!session){document.getElementById("loginBox").style.display="block";document.getElementById("manageBox").style.display="none"}
-});
-loadProducts();
+async function loginAdmin(){const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;const {error}=await db.auth.signInWithPassword({email,password});if(error){alert("เข้าสู่ระบบไม่สำเร็จ: "+error.message);return}await checkSession()}
+async function checkSession(){const {data}=await db.auth.getSession(),user=data.session?.user;if(!user){document.getElementById("loginBox").style.display="block";document.getElementById("manageBox").style.display="none";return}if(user.app_metadata?.role!=="admin"){alert("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลร้าน");await db.auth.signOut();return}document.getElementById("loginBox").style.display="none";document.getElementById("manageBox").style.display="block";document.getElementById("adminMessage").textContent="เข้าสู่ระบบแล้ว: "+user.email;renderAdmin()}
+async function logoutAdmin(){await db.auth.signOut();document.getElementById("loginBox").style.display="block";document.getElementById("manageBox").style.display="none"}
+async function addProduct(){const name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value),file=document.getElementById("newImageFile").files[0],options=parseOptions(document.getElementById("newOptions").value);if(!name||!Number.isFinite(price)||price<0){alert("กรุณากรอกชื่อและราคาที่ถูกต้อง");return}try{const image_url=await uploadImage(file);const {error}=await db.from("products").insert({name,price,description:"",image_url,options,is_active:true});if(error)throw error;document.getElementById("newName").value="";document.getElementById("newPrice").value="";document.getElementById("newImageFile").value="";document.getElementById("newOptions").value="";await loadProducts();await renderAdmin();alert("เพิ่มสินค้าแล้ว")}catch(e){alert("เพิ่มสินค้าไม่สำเร็จ: "+e.message)}}
+async function editProduct(id){const item=items.find(x=>x.id===id);if(!item){alert("ไม่พบสินค้า");return}const name=prompt("แก้ไขชื่อสินค้า",item.name);if(name===null)return;const priceText=prompt("แก้ไขราคา",item.price);if(priceText===null)return;const opts=prompt("ตัวเลือกสินค้า คั่นด้วยเครื่องหมาย , (เว้นว่างหากไม่มี)",(item.options||[]).join(", "));if(opts===null)return;const fileInput=document.createElement("input");fileInput.type="file";fileInput.accept="image/*";let file=null;if(confirm("ต้องการเลือกรูปใหม่จากโทรศัพท์หรือไม่?")){file=await new Promise(resolve=>{fileInput.onchange=()=>resolve(fileInput.files[0]||null);fileInput.click()});if(!file)alert("ไม่ได้เลือกรูปใหม่ จะคงรูปเดิมไว้")}const price=Number(priceText);if(!name.trim()||!Number.isFinite(price)||price<0){alert("ข้อมูลไม่ถูกต้อง");return}try{let image_url=item.image_url;if(file)image_url=await uploadImage(file);const {error}=await db.from("products").update({name:name.trim(),price,image_url,options:parseOptions(opts),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;await loadProducts();await renderAdmin();alert("บันทึกการแก้ไขแล้ว")}catch(e){alert("แก้ไขไม่สำเร็จ: "+e.message)}}
+async function toggleProduct(id,active){const {error}=await db.from("products").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);if(error){alert("เปลี่ยนสถานะไม่สำเร็จ: "+error.message);return}await loadProducts();await renderAdmin()}
+async function renderAdmin(){const {data,error}=await db.from("products").select("id,name,price,is_active,options").order("created_at",{ascending:true});if(error){document.getElementById("adminItems").textContent=error.message;return}document.getElementById("adminItems").innerHTML=(data||[]).map(x=>`<div class="itemrow"><div>${safe(x.name)}<br>฿${Number(x.price)} · ${x.is_active?"กำลังขาย":"ซ่อนอยู่"}<br><span class="muted">ตัวเลือก: ${safe((x.options||[]).join(", ")||"ไม่มี")}</span></div><div><button class="smallbtn" onclick="editProduct('${x.id}')">แก้ไข</button><button class="smallbtn" style="background:#666" onclick="toggleProduct('${x.id}',${x.is_active})">${x.is_active?"ซ่อน":"เปิดขาย"}</button></div></div>`).join("")}
+db.auth.onAuthStateChange((_event,session)=>{if(!session){document.getElementById("loginBox").style.display="block";document.getElementById("manageBox").style.display="none"}});
+initThemes();loadProducts();
 </script>
 </body>
 </html>
